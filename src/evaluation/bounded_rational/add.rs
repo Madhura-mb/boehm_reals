@@ -40,7 +40,7 @@ macro_rules! boundedrational_add {
             let (a, b) = if input_bits > (MAX_SIZE as u64 * 3 / 4) {
                 ($r1.reduce(), $r2.reduce())
             } else {
-                ($r1.clone(), $r2.clone())
+                ($r1_owned, $r2_owned)
             };
 
             let (num, den) = if a.denominator() == b.denominator() {
