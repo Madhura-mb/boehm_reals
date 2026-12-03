@@ -1,5 +1,5 @@
 use super::br::BoundedRational;
-use crate::evaluation::constants::{MAX_SIZE, MINUS_ONE, ONE, ZERO};
+use crate::evaluation::constants::{MAX_SIZE, ONE, ZERO};
 use crate::{IsizePromotion, UsizePromotion};
 use num_bigint::BigInt;
 use std::iter::Product;
@@ -34,22 +34,22 @@ use std::ops::{Mul, MulAssign};
 /// multiplying two reduced rationals does not necessarily produce a reduced
 /// result.
 macro_rules! boundedrational_mul {
-    ($a:expr, $b:expr) => {{
-        let a = $a;
-        let b = $b;
+    ($r1:expr, $r2:expr) => {{
+        let a: &BoundedRational = $r1;
+        let b: &BoundedRational = $r2;
 
         if a.equals_to_bigint(&ZERO) {
             BoundedRational::from_bigint(ZERO.clone())
         } else if b.equals_to_bigint(&ZERO) {
             BoundedRational::from_bigint(ZERO.clone())
-        } else if a.equals_to_bigint(&ONE) {
-            b
-        } else if b.equals_to_bigint(&ONE) {
-            a
-        } else if a.equals_to_bigint(&MINUS_ONE) {
-            BoundedRational::negate(b)
-        } else if b.equals_to_bigint(&MINUS_ONE) {
-            BoundedRational::negate(a)
+        } else if a.numerator() == a.denominator() {
+            b.clone()
+        } else if b.numerator() == b.denominator() {
+            a.clone()
+        } else if a.numerator().magnitude() == a.denominator().magnitude() {
+            -b
+        } else if b.numerator().magnitude() == b.denominator().magnitude() {
+            -a
         } else {
             let threshold = MAX_SIZE as u64 * 3 / 4;
 
@@ -59,7 +59,16 @@ macro_rules! boundedrational_mul {
                 + b.denominator().bits();
 
             let result_num_bits = a.numerator().bits() + b.numerator().bits();
-            let result_den_bits = a.denominator().bits() + b.denominator().bits();
+
+            // The denominator multiplication is unnecessary when either
+            // operand is an integer.
+            let result_den_bits = if *a.denominator() == *ONE {
+                b.denominator().bits()
+            } else if *b.denominator() == *ONE {
+                a.denominator().bits()
+            } else {
+                a.denominator().bits() + b.denominator().bits()
+            };
 
             let (a, b) = if input_bits > threshold
                 || result_num_bits > threshold
@@ -67,21 +76,26 @@ macro_rules! boundedrational_mul {
             {
                 (a.reduce(), b.reduce())
             } else {
-                (a, b)
+                (a.clone(), b.clone())
             };
 
-            let result = BoundedRational::new(
-                a.numerator() * b.numerator(),
-                a.denominator() * b.denominator(),
-            )
-            .expect("denominator is nonzero");
+            let (num, den) = if *a.denominator() == *ONE {
+                (a.numerator() * b.numerator(), b.denominator().clone())
+            } else if *b.denominator() == *ONE {
+                (a.numerator() * b.numerator(), a.denominator().clone())
+            } else {
+                (
+                    a.numerator() * b.numerator(),
+                    a.denominator() * b.denominator(),
+                )
+            };
+
+            let result = BoundedRational::new(num, den).expect("denominator is nonzero");
 
             BoundedRational::maybe_reduce(result)
         }
     }};
 }
-
-pub(crate) use boundedrational_mul;
 
 // -----------------------------------------------------------------------------
 // BoundedRational Multiplication Implementation
@@ -93,7 +107,7 @@ impl Mul<&BoundedRational> for &BoundedRational {
 
     #[inline]
     fn mul(self, other: &BoundedRational) -> BoundedRational {
-        boundedrational_mul!(self.clone(), other.clone())
+        boundedrational_mul!(&self.clone(), &other.clone())
     }
 }
 
@@ -103,7 +117,7 @@ impl Mul<BoundedRational> for &BoundedRational {
 
     #[inline]
     fn mul(self, other: BoundedRational) -> BoundedRational {
-        boundedrational_mul!(self.clone(), other)
+        boundedrational_mul!(&self.clone(), &other)
     }
 }
 
@@ -113,7 +127,7 @@ impl Mul<&BoundedRational> for BoundedRational {
 
     #[inline]
     fn mul(self, other: &BoundedRational) -> BoundedRational {
-        boundedrational_mul!(self, other.clone())
+        boundedrational_mul!(&self, &other.clone())
     }
 }
 
@@ -123,7 +137,7 @@ impl Mul<BoundedRational> for BoundedRational {
 
     #[inline]
     fn mul(self, other: BoundedRational) -> BoundedRational {
-        boundedrational_mul!(self, other)
+        boundedrational_mul!(&self, &other)
     }
 }
 

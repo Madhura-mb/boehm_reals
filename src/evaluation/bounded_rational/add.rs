@@ -1,5 +1,5 @@
 use super::br::BoundedRational;
-use crate::evaluation::constants::{MAX_SIZE, ZERO};
+use crate::evaluation::constants::{MAX_SIZE, ONE, ZERO};
 use crate::{IsizePromotion, UsizePromotion};
 use num_bigint::BigInt;
 use std::iter::Sum;
@@ -20,40 +20,55 @@ use std::ops::{Add, AddAssign};
 /// The resulting fraction is passed through [`maybe_reduce`] to keep its
 /// size within the configured bounds when possible.
 macro_rules! boundedrational_add {
-    ($a:expr, $a_owned:expr, $b:expr, $b_owned:expr) => {{
+    ($r1:expr, $r1_owned:expr, $r2:expr, $r2_owned:expr) => {{
         // Zero check: adding zero is a no-op, so just return the other
         // operand (still passed through `maybe_reduce`, matching the
         // original semantics).
-        if *$a.numerator() == *ZERO {
-            BoundedRational::maybe_reduce($b_owned)
-        } else if *$b.numerator() == *ZERO {
-            BoundedRational::maybe_reduce($a_owned)
+        if *$r1.numerator() == *ZERO {
+            BoundedRational::maybe_reduce($r2_owned)
+        } else if *$r2.numerator() == *ZERO {
+            BoundedRational::maybe_reduce($r1_owned)
         } else {
             // Heuristic: if the sum of input bit sizes is already close to
             // MAX_SIZE, reduce both inputs first to avoid huge
             // intermediates during cross multiplication.
-            let input_bits = $a.numerator().bits()
-                + $a.denominator().bits()
-                + $b.numerator().bits()
-                + $b.denominator().bits();
+            let input_bits = $r1.numerator().bits()
+                + $r1.denominator().bits()
+                + $r2.numerator().bits()
+                + $r2.denominator().bits();
 
-            if input_bits > (MAX_SIZE as u64 * 3 / 4) {
-                let ra = $a.reduce();
-                let rb = $b.reduce();
+            let (a, b) = if input_bits > (MAX_SIZE as u64 * 3 / 4) {
+                ($r1.reduce(), $r2.reduce())
+            } else {
+                ($r1_owned, $r2_owned)
+            };
 
-                let den = ra.denominator() * rb.denominator();
-                let num = ra.numerator() * rb.denominator() + ra.denominator() * rb.numerator();
-
-                BoundedRational::maybe_reduce(
-                    BoundedRational::new(num, den).expect("denominator is nonzero"),
+            let (num, den) = if a.denominator() == b.denominator() {
+                // Shared denominator: no cross multiplication.
+                (a.numerator() + b.numerator(), a.denominator().clone())
+            } else if *a.denominator() == *ONE {
+                // a is an integer.
+                (
+                    a.numerator() * b.denominator() + b.numerator(),
+                    b.denominator().clone(),
+                )
+            } else if *b.denominator() == *ONE {
+                // b is an integer.
+                (
+                    a.numerator() + b.numerator() * a.denominator(),
+                    a.denominator().clone(),
                 )
             } else {
-                let den = $a.denominator() * $b.denominator();
-                let num = $a.numerator() * $b.denominator() + $a.denominator() * $b.numerator();
-                BoundedRational::maybe_reduce(
-                    BoundedRational::new(num, den).expect("denominator is nonzero"),
+                // General cross multiplication.
+                (
+                    a.numerator() * b.denominator() + a.denominator() * b.numerator(),
+                    a.denominator() * b.denominator(),
                 )
-            }
+            };
+
+            BoundedRational::maybe_reduce(
+                BoundedRational::new(num, den).expect("denominator is nonzero"),
+            )
         }
     }};
 }

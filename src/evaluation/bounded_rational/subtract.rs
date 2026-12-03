@@ -1,6 +1,6 @@
 use super::add::boundedrational_add;
 use super::br::BoundedRational;
-use crate::evaluation::constants::{MAX_SIZE, ZERO};
+use crate::evaluation::constants::{MAX_SIZE, ONE, ZERO};
 use crate::{IsizePromotion, UsizePromotion};
 use num_bigint::BigInt;
 use std::mem;
@@ -12,9 +12,9 @@ use std::ops::{Sub, SubAssign};
 /// as-is — no duplication, and `add`'s own optimizations automatically
 /// apply to subtraction too.
 macro_rules! boundedrational_sub {
-    ($a:expr, $a_owned:expr, $b_owned:expr) => {{
-        let neg_b = BoundedRational::negate($b_owned);
-        boundedrational_add!($a, $a_owned, &neg_b, neg_b)
+    ($r1:expr, $r1_owned:expr, $r2_owned:expr) => {{
+        let neg_r2 = BoundedRational::negate($r2_owned);
+        boundedrational_add!($r1, $r1_owned, &neg_r2, neg_r2)
     }};
 }
 

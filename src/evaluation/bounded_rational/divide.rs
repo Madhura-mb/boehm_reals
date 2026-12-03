@@ -1,6 +1,5 @@
 use super::br::BoundedRational;
-use super::multiply::boundedrational_mul;
-use crate::evaluation::constants::{MAX_SIZE, MINUS_ONE, ONE, ZERO};
+use crate::evaluation::constants::ZERO;
 use crate::evaluation::errors::ZeroDivisionError;
 use crate::{IsizePromotion, UsizePromotion};
 use num_bigint::BigInt;
@@ -13,9 +12,22 @@ use std::ops::{Div, DivAssign};
 /// Panics with `"attempt to divide by zero"` if `r2` is zero.
 macro_rules! boundedrational_div {
     ($r1:expr, $r2:expr) => {{
-        let r2: BoundedRational = $r2;
-        let inv = BoundedRational::inverse(r2).expect("attempt to divide by zero");
-        boundedrational_mul!($r1, inv)
+        let a: &BoundedRational = $r1;
+        let b: &BoundedRational = $r2;
+
+        if *b.numerator() == *ZERO {
+            panic!("attempt to divide by zero");
+        } else if b.numerator() == b.denominator() {
+            a.clone()
+        } else if b.numerator().magnitude() == b.denominator().magnitude() {
+            -a
+        } else {
+            BoundedRational::new(
+                a.numerator() * b.denominator(),
+                a.denominator() * b.numerator(),
+            )
+            .expect("division resulted in a zero denominator")
+        }
     }};
 }
 
@@ -50,7 +62,7 @@ impl Div<&BoundedRational> for &BoundedRational {
 
     #[inline]
     fn div(self, other: &BoundedRational) -> BoundedRational {
-        boundedrational_div!(self.clone(), other.clone())
+        boundedrational_div!(&self.clone(), &other.clone())
     }
 }
 
@@ -506,6 +518,7 @@ impl DivAssign<&BigInt> for BoundedRational {
 mod div_tests {
     use super::*;
     use crate::evaluation::bounded_rational::test_helpers::{assert_value, br};
+    use crate::evaluation::constants::MAX_SIZE;
     use num_bigint::BigInt;
 
     // ── checked_div ─────────────────────────────────────────────────────────
