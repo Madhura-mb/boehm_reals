@@ -12,8 +12,8 @@ fn main() {
     println!("Standard f64 (IEEE 754): ");
     println!("0.1 + 0.2 = {}", z);
     println!("Bounded Rational Crate (Truncated to 17 digits after decimal point): ");
-    let x = BoundedRational::from_longs(1, 10).unwrap();
-    let y = BoundedRational::from_longs(2, 10).unwrap();
+    let x = BoundedRational::from(1);
+    let y = BoundedRational::from(2);
     let z = x + y;
     println!("0.1 + 0.2 = {}", z.to_string_truncated(17));
 
@@ -31,7 +31,7 @@ fn main() {
     println!("Bounded Rational Crate (Truncated to 1 digit after decimal point): ");
     let x = BoundedRational::from_longs(1, 10).unwrap();
     let z = &x + &x + &x + &x + &x + &x + &x + &x + &x + &x;
-    let a = x * BoundedRational::from_long(10);
+    let a = x * BoundedRational::from(10);
     println!(
         "0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 = {}",
         z.to_string_truncated(16)
@@ -47,9 +47,9 @@ fn main() {
     println!("Standard f64 (IEEE 754): ");
     println!("0.3 - 0.2 - 0.1 = {}", z);
     println!("Bounded Rational Crate (Truncated to 33 digits after decimal point): ");
-    let x = BoundedRational::from_longs(3, 10).unwrap();
-    let y = BoundedRational::from_longs(2, 10).unwrap();
-    let w = BoundedRational::from_longs(1, 10).unwrap();
+    let x = BoundedRational::from(3);
+    let y = BoundedRational::from(2);
+    let w = BoundedRational::from(1);
     let z = x - y - w;
     println!("0.3 - 0.2 - 0.1 = {}", z.to_string_truncated(33));
 
@@ -62,7 +62,7 @@ fn main() {
     println!("0.15 * 3 = {}", z);
     println!("Bounded Rational Crate (Truncated to 17 digits after decimal point): ");
     let x = BoundedRational::from_longs(15, 100).unwrap();
-    let y = BoundedRational::from_long(3);
+    let y = BoundedRational::from(3);
     let z = x * y;
     println!("0.15 * 3 = {}", z.to_string_truncated(17));
 
@@ -88,7 +88,7 @@ fn main() {
     println!("1.005 * 100 - 100 = {}", z);
     println!("Bounded Rational Crate (Truncated to 16 digits after decimal point): ");
     let x = BoundedRational::from_longs(1005, 1000).unwrap();
-    let y = BoundedRational::from_long(100);
+    let y = BoundedRational::from(100);
     let z = x * &y - y;
     println!("1.005 * 100 - 100 = {}", z.to_string_truncated(16));
 
@@ -113,8 +113,8 @@ fn main() {
     println!("Standard f64 (IEEE 754): ");
     println!("12345678901234567 - 12345678901234560 = {}", z);
     println!("Bounded Rational Crate (Truncated to 0 digits after decimal point): ");
-    let x = BoundedRational::from_long(12345678901234567);
-    let y = BoundedRational::from_long(12345678901234560);
+    let x = BoundedRational::from(12345678901234567);
+    let y = BoundedRational::from(12345678901234560);
     let z = x - y;
     println!(
         "12345678901234567 - 12345678901234560 = {}",
@@ -129,8 +129,8 @@ fn main() {
     println!("Standard f64 (IEEE 754): ");
     println!("10000000000000000 + 1 - 10000000000000000 = {}", z);
     println!("Bounded Rational Crate (Truncated to 0 digits after decimal point): ");
-    let x = BoundedRational::from_long(10_000_000_000_000_000);
-    let y = BoundedRational::from_long(1);
+    let x = BoundedRational::from(10_000_000_000_000_000);
+    let y = BoundedRational::from(1);
     let z = &x + y - x;
     println!(
         "10000000000000000 + 1 - 10000000000000000 = {}",
@@ -145,8 +145,8 @@ fn main() {
     println!("Standard f64 (IEEE 754): ");
     println!("10 / 3 = {}", z);
     println!("Bounded Rational Crate (Truncated to 16 digits after decimal point): ");
-    let x = BoundedRational::from_long(10);
-    let y = BoundedRational::from_long(3);
+    let x = BoundedRational::from(10);
+    let y = BoundedRational::from(3);
     let z = x / y;
     println!("10 / 3 = {}", z.to_string_truncated(16));
 
@@ -158,7 +158,7 @@ fn main() {
     println!("Standard f64 (IEEE 754): ");
     println!("1.0 / 5.56268464626801e-309 = {}", z);
     println!("Bounded Rational Crate (Truncated to 16 digits after decimal point): ");
-    let x = BoundedRational::from_long(1);
+    let x = BoundedRational::from(1);
     let y =
         BoundedRational::new(BigInt::from(556268464626801_i64), BigInt::from(10).pow(323)).unwrap();
     let z = x / y;

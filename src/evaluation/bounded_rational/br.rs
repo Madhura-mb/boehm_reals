@@ -1,4 +1,4 @@
-use crate::evaluation::constants::{MAX_SIZE, MINUS_ONE, MINUS_TWO, ONE, TEN, TWO, ZERO};
+use crate::evaluation::constants::{MAX_SIZE, MINUS_ONE, ONE, TEN, ZERO};
 use crate::evaluation::errors::ZeroDivisionError;
 use num_bigint::{BigInt, Sign};
 use num_integer::Integer;
@@ -139,11 +139,6 @@ impl BoundedRational {
         Self::new(BigInt::from(n), BigInt::from(d))
     }
 
-    /// Creates a `BoundedRational` equal to the integer `n` (denominator = 1).
-    pub fn from_long(n: i64) -> Self {
-        Self::from_bigint(BigInt::from(n))
-    }
-
     /// Returns `true` if rational is too large to be useful.
     ///
     /// Specifically, returns `true` when `numerator.bits() + denominator.bits() > MAX_SIZE`.
@@ -226,39 +221,6 @@ impl BoundedRational {
         r.reduce()
     }
 
-    ///Converts an `i64` into a `BoundedRational`.
-    ///
-    /// For the six most commonly encountered small integers (`-2`, `-1`, `0`, `1`, `2`, `10`),
-    /// this function constructs a fresh `BoundedRational` backed by the corresponding
-    /// pre-allocated [`BigInt`] constants (`MINUS_TWO`, `MINUS_ONE`, `ZERO`, `ONE`, `TWO`, `TEN`).
-    /// This avoids an extra [`BigInt::from`] allocation for those hot values.
-    ///
-    /// All other values are forwarded to [`BoundedRational::from_long`], which heap-allocates
-    /// a new [`BigInt`] for the numerator and uses `ONE` as the denominator.
-    ///
-    /// # Return value
-    /// Always returns a valid `BoundedRational` with denominator `1`. The result is
-    /// never reduced (no GCD is computed), because there is nothing to cancel against
-    /// a denominator of `1`.
-    ///
-    /// # Note on cloning
-    /// The cached [`BigInt`] statics are wrapped in [`once_cell::sync::Lazy`], so each
-    /// returned `BoundedRational` clones the inner [`BigInt`] value out of the static.
-    /// There is no way to return a reference to a static `BoundedRational` from a
-    /// function that returns `BoundedRational` by value without lifetime complications,
-    /// so cloning is the right trade-off here.
-    pub fn value_of_long(x: i64) -> BoundedRational {
-        match x {
-            -2 => BoundedRational::from_bigint(MINUS_TWO.clone()),
-            -1 => BoundedRational::from_bigint(MINUS_ONE.clone()),
-            0 => BoundedRational::from_bigint(ZERO.clone()),
-            1 => BoundedRational::from_bigint(ONE.clone()),
-            2 => BoundedRational::from_bigint(TWO.clone()),
-            10 => BoundedRational::from_bigint(TEN.clone()),
-            _ => BoundedRational::from_long(x),
-        }
-    }
-
     /// Converts a given `f64` into `BoundedRational`.
     ///
     /// # Fast path
@@ -295,7 +257,7 @@ impl BoundedRational {
         // --- Fast path: whole numbers reuse the integer constructor. ---
         let rounded = x.round();
         if rounded == x && (-TWO_POW_63..TWO_POW_63).contains(&rounded) {
-            return Ok(BoundedRational::value_of_long(rounded as i64));
+            return Ok(BoundedRational::from(rounded as i64));
         }
 
         // --- Slow path: exact IEEE 754 decomposition. ---
@@ -636,6 +598,13 @@ impl BoundedRational {
     }
 }
 
+impl From<i64> for BoundedRational {
+    /// Creates a `BoundedRational` equal to the integer `n` (denominator = 1).
+    fn from(n: i64) -> Self {
+        Self::from_bigint(BigInt::from(n))
+    }
+}
+
 impl PartialEq for BoundedRational {
     /// Two rationals are equal if they represent the same value, even if
     /// they're stored with different numerators/denominators (e.g. `1/2`
@@ -885,36 +854,111 @@ mod tests {
         assert_eq!(*r.denominator(), *ONE);
     }
 
-    // ── from_long ────────────────────────────────────────────────────────────
+    // ── From ────────────────────────────────────────────────────────────
 
     #[test]
-    fn from_long_zero() {
-        let r = BoundedRational::from_long(0);
+    fn from_zero() {
+        let r = BoundedRational::from(0);
         assert_eq!(*r.numerator(), *ZERO);
         assert_eq!(*r.denominator(), *ONE);
     }
 
     #[test]
-    fn from_long_i64_max() {
-        let r = BoundedRational::from_long(i64::MAX);
+    fn from_i64_max() {
+        let r = BoundedRational::from(i64::MAX);
         assert_eq!(*r.numerator(), BigInt::from(i64::MAX));
         // i64::MAX = 2^63 - 1 fits in 63 bits, not 64
         assert_eq!(r.numerator().bits(), 63);
     }
 
     #[test]
-    fn from_long_i64_min() {
-        let r = BoundedRational::from_long(i64::MIN);
+    fn from_i64_min() {
+        let r = BoundedRational::from(i64::MIN);
         assert_eq!(*r.numerator(), BigInt::from(i64::MIN));
         // i64::MIN = -2^63, absolute value needs 64 bits
         assert_eq!(r.numerator().bits(), 64);
     }
 
     #[test]
-    fn from_long_negative_one() {
-        let r = BoundedRational::from_long(-1);
+    fn from_negative_one() {
+        let r = BoundedRational::from(-1);
         assert_eq!(*r.numerator(), *MINUS_ONE);
         assert_eq!(*r.denominator(), *ONE);
+    }
+
+    // Category 1: Cached constants (-2, -1, 0, 1, 2, 10)
+    #[test]
+    fn from_cached_constant_negative_two() {
+        let r = BoundedRational::from(-2);
+        assert_eq!(r.numerator(), &BigInt::from(-2));
+        assert_eq!(r.denominator(), &BigInt::from(1));
+    }
+
+    #[test]
+    fn from_cached_constant_zero() {
+        let r = BoundedRational::from(0);
+        assert_eq!(r.numerator(), &BigInt::from(0));
+        assert_eq!(r.denominator(), &BigInt::from(1));
+    }
+
+    #[test]
+    fn from_cached_constant_ten() {
+        let r = BoundedRational::from(10);
+        assert_eq!(r.numerator(), &BigInt::from(10));
+        assert_eq!(r.denominator(), &BigInt::from(1));
+    }
+
+    // Category 2: In-range but not cached, the gap (3..=9)
+    #[test]
+    fn from_uncached_in_range_value_three() {
+        let r = BoundedRational::from(3);
+        assert_eq!(r.numerator(), &BigInt::from(3));
+        assert_eq!(r.denominator(), &BigInt::from(1));
+    }
+
+    #[test]
+    fn from_uncached_in_range_value_nine() {
+        let r = BoundedRational::from(9);
+        assert_eq!(r.numerator(), &BigInt::from(9));
+        assert_eq!(r.denominator(), &BigInt::from(1));
+    }
+
+    // Category 3: Just outside the cached range (-3, 11)
+    #[test]
+    fn from_negative_three_returns_negative_three() {
+        let r = BoundedRational::from(-3);
+        assert_eq!(r.numerator(), &BigInt::from(-3));
+        assert_eq!(r.denominator(), &BigInt::from(1));
+    }
+
+    #[test]
+    fn from_eleven_returns_eleven() {
+        let r = BoundedRational::from(11);
+        assert_eq!(r.numerator(), &BigInt::from(11));
+        assert_eq!(r.denominator(), &BigInt::from(1));
+    }
+
+    // Category 4: Extremes of i64
+    #[test]
+    fn from_i64_max_returns_i64() {
+        let r = BoundedRational::from(i64::MAX);
+        assert_eq!(r.numerator(), &BigInt::from(i64::MAX));
+        assert_eq!(r.denominator(), &BigInt::from(1));
+    }
+
+    #[test]
+    fn from_i64_min_returns_i64() {
+        let r = BoundedRational::from(i64::MIN);
+        assert_eq!(r.numerator(), &BigInt::from(i64::MIN));
+        assert_eq!(r.denominator(), &BigInt::from(1));
+    }
+
+    // Category 5: Ordinary value far from any boundary
+    #[test]
+    fn from_long_negative_500_returns_negative_500() {
+        let r = BoundedRational::from(-500);
+        assert_eq!(r.numerator(), &BigInt::from(-500));
+        assert_eq!(r.denominator(), &BigInt::from(1));
     }
 
     // ── from_longs ───────────────────────────────────────────────────────────
@@ -1007,7 +1051,7 @@ mod tests {
     #[test]
     fn reduce_integer_early_return() {
         // denominator == 1 triggers the early-return path; value unchanged
-        let r = BoundedRational::from_long(7);
+        let r = BoundedRational::from(7);
         let reduced = r.reduce();
         assert_eq!(*reduced.numerator(), BigInt::from(7));
         assert_eq!(*reduced.denominator(), *ONE);
@@ -1087,83 +1131,6 @@ mod tests {
                 result.denominator()
             );
         }
-    }
-
-    // ── value_of_long ─────────────────────────────────────────────────────────
-
-    // Category 1: Cached constants (-2, -1, 0, 1, 2, 10)
-    #[test]
-    fn value_of_long_cached_constant_negative_two() {
-        let r = BoundedRational::value_of_long(-2);
-        assert_eq!(r.numerator(), &BigInt::from(-2));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    #[test]
-    fn value_of_long_zcached_constant_zero() {
-        let r = BoundedRational::value_of_long(0);
-        assert_eq!(r.numerator(), &BigInt::from(0));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    #[test]
-    fn value_of_long_cached_constant_ten() {
-        let r = BoundedRational::value_of_long(10);
-        assert_eq!(r.numerator(), &BigInt::from(10));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    // Category 2: In-range but not cached, the gap (3..=9)
-    #[test]
-    fn value_of_long_uncached_in_range_value_three() {
-        let r = BoundedRational::value_of_long(3);
-        assert_eq!(r.numerator(), &BigInt::from(3));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    #[test]
-    fn value_of_long_uncached_in_range_value_nine() {
-        let r = BoundedRational::value_of_long(9);
-        assert_eq!(r.numerator(), &BigInt::from(9));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    // Category 3: Just outside the cached range (-3, 11)
-    #[test]
-    fn value_of_long_negative_three_returns_negative_three() {
-        let r = BoundedRational::value_of_long(-3);
-        assert_eq!(r.numerator(), &BigInt::from(-3));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    #[test]
-    fn value_of_long_eleven_returns_eleven() {
-        let r = BoundedRational::value_of_long(11);
-        assert_eq!(r.numerator(), &BigInt::from(11));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    // Category 4: Extremes of i64
-    #[test]
-    fn value_of_long_i64_max_returns_i64() {
-        let r = BoundedRational::value_of_long(i64::MAX);
-        assert_eq!(r.numerator(), &BigInt::from(i64::MAX));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    #[test]
-    fn value_of_long_i64_min_returns_i64() {
-        let r = BoundedRational::value_of_long(i64::MIN);
-        assert_eq!(r.numerator(), &BigInt::from(i64::MIN));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    // Category 5: Ordinary value far from any boundary
-    #[test]
-    fn value_of_long_negative_500_returns_negative_500() {
-        let r = BoundedRational::value_of_long(-500);
-        assert_eq!(r.numerator(), &BigInt::from(-500));
-        assert_eq!(r.denominator(), &BigInt::from(1));
     }
 
     // ── value_of_double ─────────────────────────────────────────────────────────
@@ -1320,7 +1287,7 @@ mod tests {
 
     #[test]
     fn inverse_of_zero_panics() {
-        let r = BoundedRational::from_long(0); // 0/1
+        let r = BoundedRational::from(0); // 0/1
         let result = BoundedRational::inverse(r);
         assert!(matches!(result, Err(ZeroDivisionError)));
     }
@@ -1334,14 +1301,14 @@ mod tests {
 
     #[test]
     fn inverse_of_negated_zero_panics() {
-        let r = BoundedRational::negate(BoundedRational::from_long(0)); // -0 -> 0/1
+        let r = BoundedRational::negate(BoundedRational::from(0)); // -0 -> 0/1
         let result = BoundedRational::inverse(r);
         assert!(matches!(result, Err(ZeroDivisionError)));
     }
 
     #[test]
     fn inverse_of_zero_from_value_of_long_panics() {
-        let r = BoundedRational::value_of_long(0); // cached ZERO constant
+        let r = BoundedRational::from(0); // cached ZERO constant
         let result = BoundedRational::inverse(r);
         assert!(matches!(result, Err(ZeroDivisionError)));
     }
@@ -1382,15 +1349,15 @@ mod tests {
 
     #[test]
     fn compare_to_integers() {
-        let r1 = BoundedRational::from_long(3);
-        let r2 = BoundedRational::from_long(5);
+        let r1 = BoundedRational::from(3);
+        let r2 = BoundedRational::from(5);
         assert_eq!(r1.compare_to(&r2), Ordering::Less);
         assert_eq!(r2.compare_to(&r1), Ordering::Greater);
     }
 
     #[test]
     fn compare_to_integer_vs_fraction() {
-        let r1 = BoundedRational::from_long(1); // 1/1
+        let r1 = BoundedRational::from(1); // 1/1
         let r2 = BoundedRational::from_longs(3, 2).unwrap(); // 3/2
         assert_eq!(r1.compare_to(&r2), Ordering::Less);
         assert_eq!(r2.compare_to(&r1), Ordering::Greater);
@@ -1475,14 +1442,14 @@ mod tests {
         assert_eq!(r1.compare_to(&r2), Ordering::Equal);
 
         let r3 = BoundedRational::from_longs(-1, 2).unwrap();
-        let r4 = BoundedRational::from_long(0);
+        let r4 = BoundedRational::from(0);
         assert_eq!(r3.compare_to(&r4), Ordering::Less);
     }
 
     #[test]
     fn compare_to_zero_with_negative_denominator() {
         let r1 = BoundedRational::from_longs(0, -5).unwrap();
-        let r2 = BoundedRational::from_long(0);
+        let r2 = BoundedRational::from(0);
         assert_eq!(r1.compare_to(&r2), Ordering::Equal);
     }
 
@@ -1680,7 +1647,7 @@ mod tests {
 
     #[test]
     fn int_value_zero() {
-        let r = BoundedRational::from_long(0);
+        let r = BoundedRational::from(0);
         assert_eq!(r.int_value(), Ok(0));
     }
 
@@ -1709,7 +1676,7 @@ mod tests {
     #[test]
     fn double_value_fast_path_matches_slow_path_result() {
         let as_fraction = BoundedRational::from_longs(20, 4).unwrap(); // reduces to 5/1
-        let as_integer = BoundedRational::from_long(5);
+        let as_integer = BoundedRational::from(5);
         assert_eq!(as_fraction.double_value(), as_integer.double_value());
     }
 
@@ -1727,13 +1694,13 @@ mod tests {
 
     #[test]
     fn double_value_integer() {
-        let r = BoundedRational::from_long(5);
+        let r = BoundedRational::from(5);
         assert_eq!(r.double_value(), 5.0);
     }
 
     #[test]
     fn double_value_zero() {
-        let r = BoundedRational::from_long(0);
+        let r = BoundedRational::from(0);
         assert_eq!(r.double_value(), 0.0);
     }
 
@@ -1754,14 +1721,14 @@ mod tests {
     #[test]
     fn double_value_overflow_returns_infinity() {
         let max_r = BoundedRational::value_of_double(f64::MAX).unwrap();
-        let doubled = max_r * BoundedRational::from_long(2);
+        let doubled = max_r * BoundedRational::from(2);
         assert_eq!(doubled.double_value(), f64::INFINITY);
     }
 
     #[test]
     fn double_value_negative_overflow_returns_negative_infinity() {
         let max_r = BoundedRational::value_of_double(f64::MAX).unwrap();
-        let doubled = max_r * BoundedRational::from_long(-2);
+        let doubled = max_r * BoundedRational::from(-2);
         assert_eq!(doubled.double_value(), f64::NEG_INFINITY);
     }
 
@@ -1926,7 +1893,7 @@ mod tests {
 
     #[test]
     fn to_string_truncated_zero_precision() {
-        let r = BoundedRational::from_long(5);
+        let r = BoundedRational::from(5);
         assert_eq!(r.to_string_truncated(0), "5");
     }
 

@@ -525,8 +525,8 @@ mod div_tests {
 
     #[test]
     fn checked_div_by_zero_returns_err() {
-        let r1 = BoundedRational::from_long(5); // 5/1
-        let r2 = BoundedRational::from_long(0); // 0/1
+        let r1 = BoundedRational::from(5); // 5/1
+        let r2 = BoundedRational::from(0); // 0/1
         assert!(r1.checked_div(&r2).is_err());
     }
 
