@@ -1,4 +1,4 @@
-use crate::evaluation::constants::{MAX_SIZE, MINUS_ONE, MINUS_TWO, ONE, TEN, TWO, ZERO};
+use crate::evaluation::constants::{MAX_SIZE, MINUS_ONE, ONE, TEN, ZERO};
 use crate::evaluation::errors::ZeroDivisionError;
 use num_bigint::{BigInt, Sign};
 use num_integer::Integer;
