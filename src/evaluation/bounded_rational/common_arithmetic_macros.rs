@@ -398,7 +398,7 @@ macro_rules! impl_sum_iter_type {
             where
                 I: Iterator<Item = T>,
             {
-                iter.fold(<$res>::from_bigint(ZERO.clone()), <$res as Add<T>>::add)
+                iter.fold(<$res>::from(ZERO.clone()), <$res as Add<T>>::add)
             }
         }
     };
@@ -426,7 +426,7 @@ macro_rules! impl_product_iter_type {
             where
                 I: Iterator<Item = T>,
             {
-                iter.fold(<$res>::from_bigint(ONE.clone()), <$res as Mul<T>>::mul)
+                iter.fold(<$res>::from(ONE.clone()), <$res as Mul<T>>::mul)
             }
         }
     };
