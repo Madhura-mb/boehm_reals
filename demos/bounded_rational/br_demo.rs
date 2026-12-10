@@ -12,8 +12,8 @@ fn main() {
     println!("Standard f64 (IEEE 754): ");
     println!("0.1 + 0.2 = {}", z);
     println!("Bounded Rational Crate (Truncated to 17 digits after decimal point): ");
-    let x = BoundedRational::from(1);
-    let y = BoundedRational::from(2);
+    let x = BoundedRational::from_longs(1, 10).unwrap();
+    let y = BoundedRational::from_longs(2, 10).unwrap();
     let z = x + y;
     println!("0.1 + 0.2 = {}", z.to_string_truncated(17));
 
@@ -47,9 +47,9 @@ fn main() {
     println!("Standard f64 (IEEE 754): ");
     println!("0.3 - 0.2 - 0.1 = {}", z);
     println!("Bounded Rational Crate (Truncated to 33 digits after decimal point): ");
-    let x = BoundedRational::from(3);
-    let y = BoundedRational::from(2);
-    let w = BoundedRational::from(1);
+    let x = BoundedRational::from_longs(3, 10).unwrap();
+    let y = BoundedRational::from_longs(2, 10).unwrap();
+    let w = BoundedRational::from_longs(1, 10).unwrap();
     let z = x - y - w;
     println!("0.3 - 0.2 - 0.1 = {}", z.to_string_truncated(33));
 

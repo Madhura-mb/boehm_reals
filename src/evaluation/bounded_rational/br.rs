@@ -857,7 +857,7 @@ mod tests {
     // ── From ────────────────────────────────────────────────────────────
 
     #[test]
-    fn from_zero() {
+    fn from_long_zero() {
         let r = BoundedRational::from(0);
         assert_eq!(*r.numerator(), *ZERO);
         assert_eq!(*r.denominator(), *ONE);
@@ -880,7 +880,7 @@ mod tests {
     }
 
     #[test]
-    fn from_negative_one() {
+    fn from_long_negative_one() {
         let r = BoundedRational::from(-1);
         assert_eq!(*r.numerator(), *MINUS_ONE);
         assert_eq!(*r.denominator(), *ONE);
