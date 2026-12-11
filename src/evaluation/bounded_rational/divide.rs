@@ -79,7 +79,7 @@ forward_all_binop_to_ref_ref!(impl Div for BoundedRational, div);
 impl DivAssign<&BoundedRational> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: &BoundedRational) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / other;
     }
 }
@@ -144,7 +144,7 @@ impl Div<BoundedRational> for u32 {
 
     #[inline]
     fn div(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(BigInt::from(self)) / other
+        BoundedRational::from(BigInt::from(self)) / other
     }
 }
 
@@ -154,7 +154,7 @@ impl Div<BoundedRational> for u64 {
 
     #[inline]
     fn div(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(BigInt::from(self)) / other
+        BoundedRational::from(BigInt::from(self)) / other
     }
 }
 
@@ -164,7 +164,7 @@ impl Div<BoundedRational> for u128 {
 
     #[inline]
     fn div(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(BigInt::from(self)) / other
+        BoundedRational::from(BigInt::from(self)) / other
     }
 }
 
@@ -174,7 +174,7 @@ impl Div<u32> for BoundedRational {
 
     #[inline]
     fn div(self, other: u32) -> BoundedRational {
-        self / BoundedRational::from_bigint(BigInt::from(other))
+        self / BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -184,7 +184,7 @@ impl Div<u64> for BoundedRational {
 
     #[inline]
     fn div(self, other: u64) -> BoundedRational {
-        self / BoundedRational::from_bigint(BigInt::from(other))
+        self / BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -194,7 +194,7 @@ impl Div<u128> for BoundedRational {
 
     #[inline]
     fn div(self, other: u128) -> BoundedRational {
-        self / BoundedRational::from_bigint(BigInt::from(other))
+        self / BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -237,7 +237,7 @@ impl Div<BoundedRational> for i32 {
 
     #[inline]
     fn div(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(BigInt::from(self)) / other
+        BoundedRational::from(BigInt::from(self)) / other
     }
 }
 
@@ -247,7 +247,7 @@ impl Div<BoundedRational> for i64 {
 
     #[inline]
     fn div(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(BigInt::from(self)) / other
+        BoundedRational::from(BigInt::from(self)) / other
     }
 }
 
@@ -257,7 +257,7 @@ impl Div<BoundedRational> for i128 {
 
     #[inline]
     fn div(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(BigInt::from(self)) / other
+        BoundedRational::from(BigInt::from(self)) / other
     }
 }
 
@@ -267,7 +267,7 @@ impl Div<i32> for BoundedRational {
 
     #[inline]
     fn div(self, other: i32) -> BoundedRational {
-        self / BoundedRational::from_bigint(BigInt::from(other))
+        self / BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -277,7 +277,7 @@ impl Div<i64> for BoundedRational {
 
     #[inline]
     fn div(self, other: i64) -> BoundedRational {
-        self / BoundedRational::from_bigint(BigInt::from(other))
+        self / BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -287,7 +287,7 @@ impl Div<i128> for BoundedRational {
 
     #[inline]
     fn div(self, other: i128) -> BoundedRational {
-        self / BoundedRational::from_bigint(BigInt::from(other))
+        self / BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -304,7 +304,7 @@ promote_all_scalars_assign!(impl DivAssign for BoundedRational, div_assign);
 impl DivAssign<u32> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: u32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / other;
     }
 }
@@ -313,7 +313,7 @@ impl DivAssign<u32> for BoundedRational {
 impl DivAssign<u64> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: u64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / other;
     }
 }
@@ -322,7 +322,7 @@ impl DivAssign<u64> for BoundedRational {
 impl DivAssign<u128> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: u128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / other;
     }
 }
@@ -331,7 +331,7 @@ impl DivAssign<u128> for BoundedRational {
 impl DivAssign<i32> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: i32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / other;
     }
 }
@@ -340,7 +340,7 @@ impl DivAssign<i32> for BoundedRational {
 impl DivAssign<i64> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: i64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / other;
     }
 }
@@ -349,7 +349,7 @@ impl DivAssign<i64> for BoundedRational {
 impl DivAssign<i128> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: i128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / other;
     }
 }
@@ -358,7 +358,7 @@ impl DivAssign<i128> for BoundedRational {
 impl DivAssign<&u32> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: &u32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / *other;
     }
 }
@@ -367,7 +367,7 @@ impl DivAssign<&u32> for BoundedRational {
 impl DivAssign<&u64> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: &u64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / *other;
     }
 }
@@ -376,7 +376,7 @@ impl DivAssign<&u64> for BoundedRational {
 impl DivAssign<&u128> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: &u128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / *other;
     }
 }
@@ -385,7 +385,7 @@ impl DivAssign<&u128> for BoundedRational {
 impl DivAssign<&i32> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: &i32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / *other;
     }
 }
@@ -394,7 +394,7 @@ impl DivAssign<&i32> for BoundedRational {
 impl DivAssign<&i64> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: &i64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / *other;
     }
 }
@@ -403,7 +403,7 @@ impl DivAssign<&i64> for BoundedRational {
 impl DivAssign<&i128> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: &i128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / *other;
     }
 }
@@ -418,7 +418,7 @@ impl Div<BigInt> for BoundedRational {
 
     #[inline]
     fn div(self, other: BigInt) -> BoundedRational {
-        self / BoundedRational::from_bigint(other)
+        self / BoundedRational::from(other)
     }
 }
 
@@ -428,7 +428,7 @@ impl Div<&BigInt> for BoundedRational {
 
     #[inline]
     fn div(self, other: &BigInt) -> BoundedRational {
-        self / BoundedRational::from_bigint(other.clone())
+        self / BoundedRational::from(other.clone())
     }
 }
 
@@ -438,7 +438,7 @@ impl Div<BigInt> for &BoundedRational {
 
     #[inline]
     fn div(self, other: BigInt) -> BoundedRational {
-        self.clone() / BoundedRational::from_bigint(other)
+        self.clone() / BoundedRational::from(other)
     }
 }
 
@@ -448,7 +448,7 @@ impl Div<&BigInt> for &BoundedRational {
 
     #[inline]
     fn div(self, other: &BigInt) -> BoundedRational {
-        self.clone() / BoundedRational::from_bigint(other.clone())
+        self.clone() / BoundedRational::from(other.clone())
     }
 }
 
@@ -458,7 +458,7 @@ impl Div<BoundedRational> for BigInt {
 
     #[inline]
     fn div(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(self) / other
+        BoundedRational::from(self) / other
     }
 }
 
@@ -468,7 +468,7 @@ impl Div<BoundedRational> for &BigInt {
 
     #[inline]
     fn div(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(self.clone()) / other
+        BoundedRational::from(self.clone()) / other
     }
 }
 
@@ -478,7 +478,7 @@ impl Div<&BoundedRational> for BigInt {
 
     #[inline]
     fn div(self, other: &BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(self) / other
+        BoundedRational::from(self) / other
     }
 }
 
@@ -488,7 +488,7 @@ impl Div<&BoundedRational> for &BigInt {
 
     #[inline]
     fn div(self, other: &BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(self.clone()) / other
+        BoundedRational::from(self.clone()) / other
     }
 }
 
@@ -500,7 +500,7 @@ impl Div<&BoundedRational> for &BigInt {
 impl DivAssign<BigInt> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: BigInt) {
-        let n = core::mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = core::mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / other;
     }
 }
@@ -509,7 +509,7 @@ impl DivAssign<BigInt> for BoundedRational {
 impl DivAssign<&BigInt> for BoundedRational {
     #[inline]
     fn div_assign(&mut self, other: &BigInt) {
-        let n = core::mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = core::mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n / other;
     }
 }
@@ -525,8 +525,8 @@ mod div_tests {
 
     #[test]
     fn checked_div_by_zero_returns_err() {
-        let r1 = BoundedRational::from_long(5); // 5/1
-        let r2 = BoundedRational::from_long(0); // 0/1
+        let r1 = BoundedRational::from(BigInt::from(5)); // 5/1
+        let r2 = BoundedRational::from(BigInt::from(0)); // 0/1
         assert!(r1.checked_div(&r2).is_err());
     }
 
@@ -1103,7 +1103,7 @@ mod div_tests {
 
         // Expected result is just `huge` as an integer BoundedRational (denominator 1),
         // since a = 1.
-        let expected = BoundedRational::from_bigint(huge.clone());
+        let expected = BoundedRational::from(huge.clone());
         assert_eq!(quot, expected);
     }
 
