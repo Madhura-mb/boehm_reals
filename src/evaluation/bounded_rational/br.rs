@@ -598,10 +598,22 @@ impl BoundedRational {
     }
 }
 
+// impl From<i64> for BoundedRational {
+//     /// Creates a `BoundedRational` equal to the integer `n` (denominator = 1).
+//     fn from(n: i64) -> Self {
+//         Self::from_bigint(BigInt::from(n))
+//     }
+// }
+
 impl From<i64> for BoundedRational {
     /// Creates a `BoundedRational` equal to the integer `n` (denominator = 1).
     fn from(n: i64) -> Self {
-        Self::from_bigint(BigInt::from(n))
+        match n {
+            -1 => Self::from_bigint(MINUS_ONE.clone()),
+            0 => Self::from_bigint(ZERO.clone()),
+            1 => Self::from_bigint(ONE.clone()),
+            _ => Self::from_bigint(BigInt::from(n)),
+        }
     }
 }
 
@@ -886,25 +898,25 @@ mod tests {
         assert_eq!(*r.denominator(), *ONE);
     }
 
-    // Category 1: Cached constants (-2, -1, 0, 1, 2, 10)
+    // Category 1: COmmonly used 'bigint' values (-1, 0, 1)
     #[test]
-    fn from_cached_constant_negative_two() {
-        let r = BoundedRational::from(-2);
-        assert_eq!(r.numerator(), &BigInt::from(-2));
+    fn from_pred_defined_constant_negative_one() {
+        let r = BoundedRational::from(-1);
+        assert_eq!(r.numerator(), &BigInt::from(-1));
         assert_eq!(r.denominator(), &BigInt::from(1));
     }
 
     #[test]
-    fn from_cached_constant_zero() {
+    fn from_pred_defined_constant_zero() {
         let r = BoundedRational::from(0);
         assert_eq!(r.numerator(), &BigInt::from(0));
         assert_eq!(r.denominator(), &BigInt::from(1));
     }
 
     #[test]
-    fn from_cached_constant_ten() {
-        let r = BoundedRational::from(10);
-        assert_eq!(r.numerator(), &BigInt::from(10));
+    fn from_pred_defined_constant_one() {
+        let r = BoundedRational::from(1);
+        assert_eq!(r.numerator(), &BigInt::from(1));
         assert_eq!(r.denominator(), &BigInt::from(1));
     }
 
