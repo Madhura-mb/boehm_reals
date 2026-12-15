@@ -124,14 +124,6 @@ impl BoundedRational {
         })
     }
 
-    /// Creates a `BoundedRational` equal to the integer `n` (denominator = 1).
-    pub fn from_bigint(n: BigInt) -> Self {
-        BoundedRational {
-            numerator: n,
-            denominator: ONE.clone(),
-        }
-    }
-
     /// Creates a `BoundedRational` from two `i64` values.
     ///
     /// Error: Returns `Err(ZeroDenominatorError)` if `d` is zero.
@@ -141,7 +133,7 @@ impl BoundedRational {
 
     /// Creates a `BoundedRational` equal to the integer `n` (denominator = 1).
     pub fn from_long(n: i64) -> Self {
-        Self::from_bigint(BigInt::from(n))
+        Self::from(BigInt::from(n))
     }
 
     /// Returns `true` if rational is too large to be useful.
@@ -249,12 +241,12 @@ impl BoundedRational {
     /// so cloning is the right trade-off here.
     pub fn value_of_long(x: i64) -> BoundedRational {
         match x {
-            -2 => BoundedRational::from_bigint(MINUS_TWO.clone()),
-            -1 => BoundedRational::from_bigint(MINUS_ONE.clone()),
-            0 => BoundedRational::from_bigint(ZERO.clone()),
-            1 => BoundedRational::from_bigint(ONE.clone()),
-            2 => BoundedRational::from_bigint(TWO.clone()),
-            10 => BoundedRational::from_bigint(TEN.clone()),
+            -2 => BoundedRational::from(MINUS_TWO.clone()),
+            -1 => BoundedRational::from(MINUS_ONE.clone()),
+            0 => BoundedRational::from(ZERO.clone()),
+            1 => BoundedRational::from(ONE.clone()),
+            2 => BoundedRational::from(TWO.clone()),
+            10 => BoundedRational::from(TEN.clone()),
             _ => BoundedRational::from_long(x),
         }
     }
@@ -636,6 +628,16 @@ impl BoundedRational {
     }
 }
 
+impl From<BigInt> for BoundedRational {
+    /// Creates a `BoundedRational` equal to the integer `n` (denominator = 1).
+    fn from(n: BigInt) -> Self {
+        BoundedRational {
+            numerator: n,
+            denominator: ONE.clone(),
+        }
+    }
+}
+
 impl PartialEq for BoundedRational {
     /// Two rationals are equal if they represent the same value, even if
     /// they're stored with different numerators/denominators (e.g. `1/2`
@@ -863,24 +865,24 @@ mod tests {
         assert_eq!(*r.denominator(), *ONE);
     }
 
-    // ── from_bigint ──────────────────────────────────────────────────────────
+    // ── From<BigInt> ──────────────────────────────────────────────────────────
 
     #[test]
     fn from_bigint_sets_denominator_to_one() {
-        let r = BoundedRational::from_bigint(BigInt::from(42));
+        let r = BoundedRational::from(BigInt::from(42));
         assert_eq!(*r.denominator(), *ONE);
     }
 
     #[test]
     fn from_bigint_zero_numerator() {
-        let r = BoundedRational::from_bigint(BigInt::from(0));
+        let r = BoundedRational::from(BigInt::from(0));
         assert_eq!(*r.numerator(), *ZERO);
         assert_eq!(*r.denominator(), *ONE);
     }
 
     #[test]
     fn from_bigint_negative_value() {
-        let r = BoundedRational::from_bigint(BigInt::from(-99));
+        let r = BoundedRational::from(BigInt::from(-99));
         assert_eq!(*r.numerator(), BigInt::from(-99));
         assert_eq!(*r.denominator(), *ONE);
     }
@@ -964,7 +966,7 @@ mod tests {
         // Numerator alone far exceeds MAX_SIZE bits — but denominator is 1
         // so too_big must still return false (integers are never too big)
         let huge = BigInt::from(1) << (MAX_SIZE * 2);
-        let r = BoundedRational::from_bigint(huge);
+        let r = BoundedRational::from(huge);
         assert!(!r.too_big());
     }
 
@@ -1573,7 +1575,7 @@ mod tests {
     fn partial_ord_against_zero() {
         let positive = BoundedRational::from_longs(1, 2).unwrap();
         let negative = BoundedRational::from_longs(-1, 2).unwrap();
-        let zero = BoundedRational::from_bigint(ZERO.clone());
+        let zero = BoundedRational::from(ZERO.clone());
 
         assert!(negative < zero);
         assert!(negative <= zero);
@@ -1687,7 +1689,7 @@ mod tests {
     #[test]
     fn int_value_out_of_i64_range_errs() {
         let huge = BigInt::from(i64::MAX) + BigInt::from(1);
-        let r = BoundedRational::from_bigint(huge);
+        let r = BoundedRational::from(huge);
         assert!(r.int_value().is_err());
     }
 

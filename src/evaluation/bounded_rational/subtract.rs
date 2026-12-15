@@ -70,7 +70,7 @@ impl Sub<BoundedRational> for BoundedRational {
 impl SubAssign<&BoundedRational> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: &BoundedRational) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - other;
     }
 }
@@ -135,7 +135,7 @@ impl Sub<BoundedRational> for u32 {
 
     #[inline]
     fn sub(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(BigInt::from(self)) - other
+        BoundedRational::from(BigInt::from(self)) - other
     }
 }
 
@@ -145,7 +145,7 @@ impl Sub<BoundedRational> for u64 {
 
     #[inline]
     fn sub(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(BigInt::from(self)) - other
+        BoundedRational::from(BigInt::from(self)) - other
     }
 }
 
@@ -155,7 +155,7 @@ impl Sub<BoundedRational> for u128 {
 
     #[inline]
     fn sub(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(BigInt::from(self)) - other
+        BoundedRational::from(BigInt::from(self)) - other
     }
 }
 
@@ -165,7 +165,7 @@ impl Sub<u32> for BoundedRational {
 
     #[inline]
     fn sub(self, other: u32) -> BoundedRational {
-        self - BoundedRational::from_bigint(BigInt::from(other))
+        self - BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -175,7 +175,7 @@ impl Sub<u64> for BoundedRational {
 
     #[inline]
     fn sub(self, other: u64) -> BoundedRational {
-        self - BoundedRational::from_bigint(BigInt::from(other))
+        self - BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -185,7 +185,7 @@ impl Sub<u128> for BoundedRational {
 
     #[inline]
     fn sub(self, other: u128) -> BoundedRational {
-        self - BoundedRational::from_bigint(BigInt::from(other))
+        self - BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -228,7 +228,7 @@ impl Sub<BoundedRational> for i32 {
 
     #[inline]
     fn sub(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(BigInt::from(self)) - other
+        BoundedRational::from(BigInt::from(self)) - other
     }
 }
 
@@ -238,7 +238,7 @@ impl Sub<BoundedRational> for i64 {
 
     #[inline]
     fn sub(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(BigInt::from(self)) - other
+        BoundedRational::from(BigInt::from(self)) - other
     }
 }
 
@@ -248,7 +248,7 @@ impl Sub<BoundedRational> for i128 {
 
     #[inline]
     fn sub(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(BigInt::from(self)) - other
+        BoundedRational::from(BigInt::from(self)) - other
     }
 }
 
@@ -258,7 +258,7 @@ impl Sub<i32> for BoundedRational {
 
     #[inline]
     fn sub(self, other: i32) -> BoundedRational {
-        self - BoundedRational::from_bigint(BigInt::from(other))
+        self - BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -268,7 +268,7 @@ impl Sub<i64> for BoundedRational {
 
     #[inline]
     fn sub(self, other: i64) -> BoundedRational {
-        self - BoundedRational::from_bigint(BigInt::from(other))
+        self - BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -278,7 +278,7 @@ impl Sub<i128> for BoundedRational {
 
     #[inline]
     fn sub(self, other: i128) -> BoundedRational {
-        self - BoundedRational::from_bigint(BigInt::from(other))
+        self - BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -295,7 +295,7 @@ promote_all_scalars_assign!(impl SubAssign for BoundedRational, sub_assign);
 impl SubAssign<u32> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: u32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - other;
     }
 }
@@ -304,7 +304,7 @@ impl SubAssign<u32> for BoundedRational {
 impl SubAssign<u64> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: u64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - other;
     }
 }
@@ -313,7 +313,7 @@ impl SubAssign<u64> for BoundedRational {
 impl SubAssign<u128> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: u128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - other;
     }
 }
@@ -322,7 +322,7 @@ impl SubAssign<u128> for BoundedRational {
 impl SubAssign<i32> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: i32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - other;
     }
 }
@@ -331,7 +331,7 @@ impl SubAssign<i32> for BoundedRational {
 impl SubAssign<i64> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: i64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - other;
     }
 }
@@ -340,7 +340,7 @@ impl SubAssign<i64> for BoundedRational {
 impl SubAssign<i128> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: i128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - other;
     }
 }
@@ -349,7 +349,7 @@ impl SubAssign<i128> for BoundedRational {
 impl SubAssign<&u32> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: &u32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - *other;
     }
 }
@@ -358,7 +358,7 @@ impl SubAssign<&u32> for BoundedRational {
 impl SubAssign<&u64> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: &u64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - *other;
     }
 }
@@ -367,7 +367,7 @@ impl SubAssign<&u64> for BoundedRational {
 impl SubAssign<&u128> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: &u128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - *other;
     }
 }
@@ -376,7 +376,7 @@ impl SubAssign<&u128> for BoundedRational {
 impl SubAssign<&i32> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: &i32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - *other;
     }
 }
@@ -385,7 +385,7 @@ impl SubAssign<&i32> for BoundedRational {
 impl SubAssign<&i64> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: &i64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - *other;
     }
 }
@@ -394,7 +394,7 @@ impl SubAssign<&i64> for BoundedRational {
 impl SubAssign<&i128> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: &i128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - *other;
     }
 }
@@ -409,7 +409,7 @@ impl Sub<BigInt> for BoundedRational {
 
     #[inline]
     fn sub(self, other: BigInt) -> BoundedRational {
-        self - BoundedRational::from_bigint(other)
+        self - BoundedRational::from(other)
     }
 }
 
@@ -419,7 +419,7 @@ impl Sub<&BigInt> for BoundedRational {
 
     #[inline]
     fn sub(self, other: &BigInt) -> BoundedRational {
-        self - BoundedRational::from_bigint(other.clone())
+        self - BoundedRational::from(other.clone())
     }
 }
 
@@ -429,7 +429,7 @@ impl Sub<BigInt> for &BoundedRational {
 
     #[inline]
     fn sub(self, other: BigInt) -> BoundedRational {
-        self.clone() - BoundedRational::from_bigint(other)
+        self.clone() - BoundedRational::from(other)
     }
 }
 
@@ -439,7 +439,7 @@ impl Sub<&BigInt> for &BoundedRational {
 
     #[inline]
     fn sub(self, other: &BigInt) -> BoundedRational {
-        self.clone() - BoundedRational::from_bigint(other.clone())
+        self.clone() - BoundedRational::from(other.clone())
     }
 }
 
@@ -449,7 +449,7 @@ impl Sub<BoundedRational> for BigInt {
 
     #[inline]
     fn sub(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(self) - other
+        BoundedRational::from(self) - other
     }
 }
 
@@ -459,7 +459,7 @@ impl Sub<BoundedRational> for &BigInt {
 
     #[inline]
     fn sub(self, other: BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(self.clone()) - other
+        BoundedRational::from(self.clone()) - other
     }
 }
 
@@ -469,7 +469,7 @@ impl Sub<&BoundedRational> for BigInt {
 
     #[inline]
     fn sub(self, other: &BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(self) - other
+        BoundedRational::from(self) - other
     }
 }
 
@@ -479,7 +479,7 @@ impl Sub<&BoundedRational> for &BigInt {
 
     #[inline]
     fn sub(self, other: &BoundedRational) -> BoundedRational {
-        BoundedRational::from_bigint(self.clone()) - other
+        BoundedRational::from(self.clone()) - other
     }
 }
 
@@ -491,7 +491,7 @@ impl Sub<&BoundedRational> for &BigInt {
 impl SubAssign<BigInt> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: BigInt) {
-        let n = core::mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = core::mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - other;
     }
 }
@@ -500,7 +500,7 @@ impl SubAssign<BigInt> for BoundedRational {
 impl SubAssign<&BigInt> for BoundedRational {
     #[inline]
     fn sub_assign(&mut self, other: &BigInt) {
-        let n = core::mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = core::mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n - other;
     }
 }
@@ -812,7 +812,7 @@ mod sub_tests {
         let diff = a.clone() - big;
 
         let expected_num = BigInt::from(1) - BigInt::from(u128::MAX);
-        let expected = BoundedRational::from_bigint(expected_num);
+        let expected = BoundedRational::from(expected_num);
 
         assert_eq!(diff, expected);
     }
@@ -992,7 +992,7 @@ mod sub_tests {
 
         // Expected result is just `huge` as an integer BoundedRational (denominator 1),
         // since a = 0. Compare directly instead of poking at internal parts.
-        let expected = BoundedRational::from_bigint(huge.clone());
+        let expected = BoundedRational::from(huge.clone());
         assert_eq!(diff, expected);
     }
 

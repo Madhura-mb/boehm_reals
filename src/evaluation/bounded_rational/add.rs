@@ -127,7 +127,7 @@ impl Add<BoundedRational> for BoundedRational {
 impl AddAssign<&BoundedRational> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: &BoundedRational) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + other;
     }
 }
@@ -195,7 +195,7 @@ impl Add<u32> for BoundedRational {
 
     #[inline]
     fn add(self, other: u32) -> BoundedRational {
-        self + BoundedRational::from_bigint(BigInt::from(other))
+        self + BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -205,7 +205,7 @@ impl Add<u64> for BoundedRational {
 
     #[inline]
     fn add(self, other: u64) -> BoundedRational {
-        self + BoundedRational::from_bigint(BigInt::from(other))
+        self + BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -215,7 +215,7 @@ impl Add<u128> for BoundedRational {
 
     #[inline]
     fn add(self, other: u128) -> BoundedRational {
-        self + BoundedRational::from_bigint(BigInt::from(other))
+        self + BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -261,7 +261,7 @@ impl Add<i32> for BoundedRational {
 
     #[inline]
     fn add(self, other: i32) -> BoundedRational {
-        self + BoundedRational::from_bigint(BigInt::from(other))
+        self + BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -271,7 +271,7 @@ impl Add<i64> for BoundedRational {
 
     #[inline]
     fn add(self, other: i64) -> BoundedRational {
-        self + BoundedRational::from_bigint(BigInt::from(other))
+        self + BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -281,7 +281,7 @@ impl Add<i128> for BoundedRational {
 
     #[inline]
     fn add(self, other: i128) -> BoundedRational {
-        self + BoundedRational::from_bigint(BigInt::from(other))
+        self + BoundedRational::from(BigInt::from(other))
     }
 }
 
@@ -298,7 +298,7 @@ promote_all_scalars_assign!(impl AddAssign for BoundedRational, add_assign);
 impl AddAssign<u32> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: u32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + other;
     }
 }
@@ -307,7 +307,7 @@ impl AddAssign<u32> for BoundedRational {
 impl AddAssign<u64> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: u64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + other;
     }
 }
@@ -316,7 +316,7 @@ impl AddAssign<u64> for BoundedRational {
 impl AddAssign<u128> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: u128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + other;
     }
 }
@@ -325,7 +325,7 @@ impl AddAssign<u128> for BoundedRational {
 impl AddAssign<i32> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: i32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + other;
     }
 }
@@ -334,7 +334,7 @@ impl AddAssign<i32> for BoundedRational {
 impl AddAssign<i64> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: i64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + other;
     }
 }
@@ -343,7 +343,7 @@ impl AddAssign<i64> for BoundedRational {
 impl AddAssign<i128> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: i128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + other;
     }
 }
@@ -352,7 +352,7 @@ impl AddAssign<i128> for BoundedRational {
 impl AddAssign<&u32> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: &u32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + *other;
     }
 }
@@ -361,7 +361,7 @@ impl AddAssign<&u32> for BoundedRational {
 impl AddAssign<&u64> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: &u64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + *other;
     }
 }
@@ -370,7 +370,7 @@ impl AddAssign<&u64> for BoundedRational {
 impl AddAssign<&u128> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: &u128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + *other;
     }
 }
@@ -379,7 +379,7 @@ impl AddAssign<&u128> for BoundedRational {
 impl AddAssign<&i32> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: &i32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + *other;
     }
 }
@@ -388,7 +388,7 @@ impl AddAssign<&i32> for BoundedRational {
 impl AddAssign<&i64> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: &i64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + *other;
     }
 }
@@ -397,7 +397,7 @@ impl AddAssign<&i64> for BoundedRational {
 impl AddAssign<&i128> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: &i128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + *other;
     }
 }
@@ -412,7 +412,7 @@ impl Add<BigInt> for BoundedRational {
 
     #[inline]
     fn add(self, other: BigInt) -> BoundedRational {
-        self + BoundedRational::from_bigint(other)
+        self + BoundedRational::from(other)
     }
 }
 
@@ -422,7 +422,7 @@ impl Add<&BigInt> for BoundedRational {
 
     #[inline]
     fn add(self, other: &BigInt) -> BoundedRational {
-        self + BoundedRational::from_bigint(other.clone())
+        self + BoundedRational::from(other.clone())
     }
 }
 
@@ -432,7 +432,7 @@ impl Add<BigInt> for &BoundedRational {
 
     #[inline]
     fn add(self, other: BigInt) -> BoundedRational {
-        self.clone() + BoundedRational::from_bigint(other)
+        self.clone() + BoundedRational::from(other)
     }
 }
 
@@ -442,7 +442,7 @@ impl Add<&BigInt> for &BoundedRational {
 
     #[inline]
     fn add(self, other: &BigInt) -> BoundedRational {
-        self.clone() + BoundedRational::from_bigint(other.clone())
+        self.clone() + BoundedRational::from(other.clone())
     }
 }
 
@@ -494,7 +494,7 @@ impl Add<&BoundedRational> for &BigInt {
 impl AddAssign<BigInt> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: BigInt) {
-        let n = core::mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = core::mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + other;
     }
 }
@@ -503,7 +503,7 @@ impl AddAssign<BigInt> for BoundedRational {
 impl AddAssign<&BigInt> for BoundedRational {
     #[inline]
     fn add_assign(&mut self, other: &BigInt) {
-        let n = core::mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = core::mem::replace(self, BoundedRational::from(ZERO.clone()));
         *self = n + other;
     }
 }
@@ -679,14 +679,14 @@ mod add_tests {
 
     #[test]
     fn add_u64_max() {
-        let sum = BoundedRational::from_bigint(BigInt::from(0)) + u64::MAX;
+        let sum = BoundedRational::from(BigInt::from(0)) + u64::MAX;
         assert_eq!(*sum.numerator(), BigInt::from(u64::MAX));
     }
 
     #[test]
     fn add_u128_large() {
         let big = u128::MAX;
-        let sum = BoundedRational::from_bigint(BigInt::from(0)) + big;
+        let sum = BoundedRational::from(BigInt::from(0)) + big;
         assert_eq!(*sum.numerator(), BigInt::from(big));
     }
 
@@ -750,19 +750,19 @@ mod add_tests {
 
     #[test]
     fn add_i32_min() {
-        let sum = BoundedRational::from_bigint(BigInt::from(0)) + i32::MIN;
+        let sum = BoundedRational::from(BigInt::from(0)) + i32::MIN;
         assert_eq!(*sum.numerator(), BigInt::from(i32::MIN));
     }
 
     #[test]
     fn add_i64_min() {
-        let sum = BoundedRational::from_bigint(BigInt::from(0)) + i64::MIN;
+        let sum = BoundedRational::from(BigInt::from(0)) + i64::MIN;
         assert_eq!(*sum.numerator(), BigInt::from(i64::MIN));
     }
 
     #[test]
     fn add_i128_min() {
-        let sum = BoundedRational::from_bigint(BigInt::from(0)) + i128::MIN;
+        let sum = BoundedRational::from(BigInt::from(0)) + i128::MIN;
         assert_eq!(*sum.numerator(), BigInt::from(i128::MIN));
     }
 
