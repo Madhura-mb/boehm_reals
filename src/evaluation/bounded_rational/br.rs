@@ -1,4 +1,4 @@
-use crate::evaluation::constants::{MAX_SIZE, MINUS_ONE, ONE, TEN, ZERO};
+use crate::evaluation::constants::MAX_SIZE;
 use crate::evaluation::errors::ZeroDivisionError;
 use num_bigint::{BigInt, Sign};
 use num_integer::Integer;
@@ -103,16 +103,16 @@ impl BoundedRational {
     ///
     /// Error: Returns `Err(ZeroDenominatorError)` if `d` is zero.
     pub fn new(n: BigInt, d: BigInt) -> Result<Self, ZeroDenominatorError> {
-        if d == *ZERO {
+        if d == BigInt::from(0) {
             return Err(ZeroDenominatorError);
         }
-        if n == *ZERO {
+        if n == BigInt::from(0) {
             return Ok(BoundedRational {
-                numerator: ZERO.clone(),
-                denominator: ONE.clone(),
+                numerator: BigInt::from(0),
+                denominator: BigInt::from(1),
             });
         }
-        if d < *ZERO {
+        if d < BigInt::from(0) {
             return Ok(BoundedRational {
                 numerator: -n,
                 denominator: -d,
@@ -128,7 +128,7 @@ impl BoundedRational {
     pub fn from_bigint(n: BigInt) -> Self {
         BoundedRational {
             numerator: n,
-            denominator: ONE.clone(),
+            denominator: BigInt::from(1),
         }
     }
 
@@ -160,7 +160,7 @@ impl BoundedRational {
     /// `BigInt::from(i64::MAX).bits()` returns 63, not 64, because
     /// i64::MAX = 2^63 - 1 fits in 63 bits. `i64::MIN` (-2^63) returns 64
     pub fn too_big(&self) -> bool {
-        if self.denominator == *ONE {
+        if self.denominator == BigInt::from(1) {
             return false;
         }
         self.numerator.bits() + self.denominator.bits() > MAX_SIZE as u64
@@ -173,18 +173,18 @@ impl BoundedRational {
     /// An early return fires when the denominator is already `1`, because an
     /// integer needs no reduction.
     pub fn reduce(&self) -> BoundedRational {
-        if self.numerator == *ZERO {
+        if self.numerator == BigInt::from(0) {
             return BoundedRational {
-                numerator: ZERO.clone(),
-                denominator: ONE.clone(),
+                numerator: BigInt::from(0),
+                denominator: BigInt::from(1),
             };
         }
         // already an integer - nothing to cancel.
-        if self.denominator == *ONE {
+        if self.denominator == BigInt::from(1) {
             return self.clone();
         }
 
-        if self.numerator == *ONE || self.numerator == *MINUS_ONE {
+        if self.numerator == BigInt::from(1) || self.numerator == BigInt::from(-1) {
             return self.clone();
         }
 
@@ -284,11 +284,14 @@ impl BoundedRational {
         let signed_mantissa = sign * mantissa as i64;
 
         let (numerator, denominator) = if exp >= 0 {
-            (BigInt::from(signed_mantissa) << exp as usize, ONE.clone())
+            (
+                BigInt::from(signed_mantissa) << exp as usize,
+                BigInt::from(1),
+            )
         } else {
             (
                 BigInt::from(signed_mantissa),
-                ONE.clone() << (-exp) as usize,
+                BigInt::from(1) << (-exp) as usize,
             )
         };
 
@@ -316,11 +319,11 @@ impl BoundedRational {
     /// The comparison also handles different sign representations. For example,
     ///  1/1 is equal to 1, while -1/1 and is equal to -1.
     pub fn equals_to_bigint(&self, n: &BigInt) -> bool {
-        if *n == *ZERO {
-            self.numerator == *ZERO
-        } else if *n == *ONE {
+        if *n == BigInt::from(0) {
+            self.numerator == BigInt::from(0)
+        } else if *n == BigInt::from(1) {
             self.numerator == self.denominator
-        } else if *n == *MINUS_ONE {
+        } else if *n == BigInt::from(-1) {
             self.numerator == -&self.denominator
         } else {
             self.numerator == n * &self.denominator
@@ -330,7 +333,7 @@ impl BoundedRational {
     /// Returns the reciprocal of `r`, formed by swapping numerator and
     /// denominator.
     pub fn inverse(r: BoundedRational) -> Result<BoundedRational, ZeroDivisionError> {
-        if r.numerator == *ZERO {
+        if r.numerator == BigInt::from(0) {
             return Err(ZeroDivisionError);
         }
 
@@ -347,13 +350,13 @@ impl BoundedRational {
     /// instead). Used by `compare_to` to speed up cross-multiplication when a
     /// numerator or denominator is a plain integer.
     fn cross_multiply(n1: &BigInt, n2: &BigInt) -> BigInt {
-        if *n1 == *ONE {
+        if *n1 == BigInt::from(1) {
             n2.clone()
-        } else if *n1 == *MINUS_ONE {
+        } else if *n1 == BigInt::from(-1) {
             -n2
-        } else if *n2 == *ONE {
+        } else if *n2 == BigInt::from(1) {
             n1.clone()
-        } else if *n2 == *MINUS_ONE {
+        } else if *n2 == BigInt::from(-1) {
             -n1
         } else {
             n1 * n2
@@ -404,7 +407,7 @@ impl BoundedRational {
     /// quotient doesn't fit in an i64.
     pub fn int_value(&self) -> Result<i64, &'static str> {
         let (quotient, remainder) = self.numerator.div_rem(&self.denominator);
-        if remainder != *ZERO {
+        if remainder != BigInt::from(0) {
             return Err("intValue of non-int");
         }
         quotient
@@ -446,7 +449,7 @@ impl BoundedRational {
         let nicer = self.reduce();
 
         // Fast path: whole numbers convert directly, no bit manipulation needed.
-        if nicer.denominator == *ONE {
+        if nicer.denominator == BigInt::from(1) {
             // BigInt's to_f64 saturates to infinity for out-of-range magnitudes
             // rather than returning None, so this fallback is defensive only.
             return nicer
@@ -564,13 +567,13 @@ impl BoundedRational {
     /// `12.3456` with `n = 2` becomes `"12.34"`.
     /// `-0.9876` with `n = 3` becomes `"-0.987"`.
     pub fn to_string_truncated(&self, n: u32) -> String {
-        let mut scale = ONE.clone();
+        let mut scale = BigInt::from(1);
         for _ in 0..n {
-            scale *= &*TEN;
+            scale *= &BigInt::from(10);
         }
 
         let mut num_abs = self.numerator.clone();
-        if num_abs < *ZERO {
+        if num_abs < BigInt::from(0) {
             num_abs = -num_abs;
         }
         let den_abs = self.denominator.clone();
@@ -791,8 +794,8 @@ mod tests {
     #[test]
     fn new_zero_numerator_normalizes_denominator_to_one() {
         let r = BoundedRational::new(BigInt::from(0), BigInt::from(5)).unwrap();
-        assert_eq!(*r.numerator(), *ZERO);
-        assert_eq!(*r.denominator(), *ONE);
+        assert_eq!(*r.numerator(), BigInt::from(0));
+        assert_eq!(*r.denominator(), BigInt::from(1));
     }
 
     #[test]
@@ -823,13 +826,13 @@ mod tests {
     #[test]
     fn new_denominator_of_one_is_valid() {
         let r = BoundedRational::new(BigInt::from(7), BigInt::from(1)).unwrap();
-        assert_eq!(*r.denominator(), *ONE);
+        assert_eq!(*r.denominator(), BigInt::from(1));
     }
 
     #[test]
     fn new_denominator_of_minus_one_is_valid() {
         let r = BoundedRational::new(BigInt::from(7), BigInt::from(-1)).unwrap();
-        assert_eq!(*r.denominator(), *ONE);
+        assert_eq!(*r.denominator(), BigInt::from(1));
     }
 
     // ── from_bigint ──────────────────────────────────────────────────────────
@@ -837,21 +840,21 @@ mod tests {
     #[test]
     fn from_bigint_sets_denominator_to_one() {
         let r = BoundedRational::from_bigint(BigInt::from(42));
-        assert_eq!(*r.denominator(), *ONE);
+        assert_eq!(*r.denominator(), BigInt::from(1));
     }
 
     #[test]
     fn from_bigint_zero_numerator() {
         let r = BoundedRational::from_bigint(BigInt::from(0));
-        assert_eq!(*r.numerator(), *ZERO);
-        assert_eq!(*r.denominator(), *ONE);
+        assert_eq!(*r.numerator(), BigInt::from(0));
+        assert_eq!(*r.denominator(), BigInt::from(1));
     }
 
     #[test]
     fn from_bigint_negative_value() {
         let r = BoundedRational::from_bigint(BigInt::from(-99));
         assert_eq!(*r.numerator(), BigInt::from(-99));
-        assert_eq!(*r.denominator(), *ONE);
+        assert_eq!(*r.denominator(), BigInt::from(1));
     }
 
     // ── From ────────────────────────────────────────────────────────────
@@ -859,8 +862,8 @@ mod tests {
     #[test]
     fn from_long_zero() {
         let r = BoundedRational::from(0);
-        assert_eq!(*r.numerator(), *ZERO);
-        assert_eq!(*r.denominator(), *ONE);
+        assert_eq!(*r.numerator(), BigInt::from(0));
+        assert_eq!(*r.denominator(), BigInt::from(1));
     }
 
     #[test]
@@ -882,8 +885,8 @@ mod tests {
     #[test]
     fn from_long_negative_one() {
         let r = BoundedRational::from(-1);
-        assert_eq!(*r.numerator(), *MINUS_ONE);
-        assert_eq!(*r.denominator(), *ONE);
+        assert_eq!(*r.numerator(), BigInt::from(-1));
+        assert_eq!(*r.denominator(), BigInt::from(1));
     }
 
     // Category 1: Extremes of i64
@@ -940,8 +943,8 @@ mod tests {
     #[test]
     fn from_longs_zero_numerator_valid() {
         let r = BoundedRational::from_longs(0, 5).unwrap();
-        assert_eq!(*r.numerator(), *ZERO);
-        assert_eq!(*r.denominator(), *ONE);
+        assert_eq!(*r.numerator(), BigInt::from(0));
+        assert_eq!(*r.denominator(), BigInt::from(1));
     }
 
     #[test]
@@ -954,7 +957,7 @@ mod tests {
     #[test]
     fn from_longs_denominator_one() {
         let r = BoundedRational::from_longs(5, 1).unwrap();
-        assert_eq!(*r.denominator(), *ONE);
+        assert_eq!(*r.denominator(), BigInt::from(1));
     }
 
     // ── too_big ──────────────────────────────────────────────────────────────
@@ -1016,7 +1019,7 @@ mod tests {
         let r = BoundedRational::from(7);
         let reduced = r.reduce();
         assert_eq!(*reduced.numerator(), BigInt::from(7));
-        assert_eq!(*reduced.denominator(), *ONE);
+        assert_eq!(*reduced.denominator(), BigInt::from(1));
     }
 
     #[test]
@@ -1502,7 +1505,7 @@ mod tests {
     fn partial_ord_against_zero() {
         let positive = BoundedRational::from_longs(1, 2).unwrap();
         let negative = BoundedRational::from_longs(-1, 2).unwrap();
-        let zero = BoundedRational::from_bigint(ZERO.clone());
+        let zero = BoundedRational::from_bigint(BigInt::from(0));
 
         assert!(negative < zero);
         assert!(negative <= zero);
