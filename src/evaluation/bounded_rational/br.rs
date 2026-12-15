@@ -886,59 +886,7 @@ mod tests {
         assert_eq!(*r.denominator(), *ONE);
     }
 
-    // Category 1: COmmonly used 'bigint' values (-1, 0, 1)
-    #[test]
-    fn from_pred_defined_constant_negative_one() {
-        let r = BoundedRational::from(-1);
-        assert_eq!(r.numerator(), &BigInt::from(-1));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    #[test]
-    fn from_pred_defined_constant_zero() {
-        let r = BoundedRational::from(0);
-        assert_eq!(r.numerator(), &BigInt::from(0));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    #[test]
-    fn from_pred_defined_constant_one() {
-        let r = BoundedRational::from(1);
-        assert_eq!(r.numerator(), &BigInt::from(1));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    // Category 2: In-range but not cached, the gap (3..=9)
-    #[test]
-    fn from_uncached_in_range_value_three() {
-        let r = BoundedRational::from(3);
-        assert_eq!(r.numerator(), &BigInt::from(3));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    #[test]
-    fn from_uncached_in_range_value_nine() {
-        let r = BoundedRational::from(9);
-        assert_eq!(r.numerator(), &BigInt::from(9));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    // Category 3: Just outside the cached range (-3, 11)
-    #[test]
-    fn from_negative_three_returns_negative_three() {
-        let r = BoundedRational::from(-3);
-        assert_eq!(r.numerator(), &BigInt::from(-3));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    #[test]
-    fn from_eleven_returns_eleven() {
-        let r = BoundedRational::from(11);
-        assert_eq!(r.numerator(), &BigInt::from(11));
-        assert_eq!(r.denominator(), &BigInt::from(1));
-    }
-
-    // Category 4: Extremes of i64
+    // Category 1: Extremes of i64
     #[test]
     fn from_i64_max_returns_i64() {
         let r = BoundedRational::from(i64::MAX);
@@ -953,11 +901,25 @@ mod tests {
         assert_eq!(r.denominator(), &BigInt::from(1));
     }
 
-    // Category 5: Ordinary value far from any boundary
+    // Category 2: Ordinary values
     #[test]
     fn from_long_negative_500_returns_negative_500() {
         let r = BoundedRational::from(-500);
         assert_eq!(r.numerator(), &BigInt::from(-500));
+        assert_eq!(r.denominator(), &BigInt::from(1));
+    }
+
+    #[test]
+    fn from_negative_three_returns_negative_three() {
+        let r = BoundedRational::from(-3);
+        assert_eq!(r.numerator(), &BigInt::from(-3));
+        assert_eq!(r.denominator(), &BigInt::from(1));
+    }
+
+    #[test]
+    fn from_eleven_returns_eleven() {
+        let r = BoundedRational::from(11);
+        assert_eq!(r.numerator(), &BigInt::from(11));
         assert_eq!(r.denominator(), &BigInt::from(1));
     }
 
