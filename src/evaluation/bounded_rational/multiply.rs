@@ -1,5 +1,5 @@
 use super::br::BoundedRational;
-use crate::evaluation::constants::{MAX_SIZE, ONE, ZERO};
+use crate::evaluation::constants::MAX_SIZE;
 use crate::{IsizePromotion, UsizePromotion};
 use num_bigint::BigInt;
 use std::iter::Product;
@@ -38,10 +38,10 @@ macro_rules! boundedrational_mul {
         let a: &BoundedRational = $r1;
         let b: &BoundedRational = $r2;
 
-        if a.equals_to_bigint(&ZERO) {
-            BoundedRational::from_bigint(ZERO.clone())
-        } else if b.equals_to_bigint(&ZERO) {
-            BoundedRational::from_bigint(ZERO.clone())
+        if a.equals_to_bigint(&BigInt::from(0)) {
+            BoundedRational::from_bigint(BigInt::from(0))
+        } else if b.equals_to_bigint(&BigInt::from(0)) {
+            BoundedRational::from_bigint(BigInt::from(0))
         } else if a.numerator() == a.denominator() {
             b.clone()
         } else if b.numerator() == b.denominator() {
@@ -62,9 +62,9 @@ macro_rules! boundedrational_mul {
 
             // The denominator multiplication is unnecessary when either
             // operand is an integer.
-            let result_den_bits = if *a.denominator() == *ONE {
+            let result_den_bits = if *a.denominator() == BigInt::from(1) {
                 b.denominator().bits()
-            } else if *b.denominator() == *ONE {
+            } else if *b.denominator() == BigInt::from(1) {
                 a.denominator().bits()
             } else {
                 a.denominator().bits() + b.denominator().bits()
@@ -79,9 +79,9 @@ macro_rules! boundedrational_mul {
                 (a.clone(), b.clone())
             };
 
-            let (num, den) = if *a.denominator() == *ONE {
+            let (num, den) = if *a.denominator() == BigInt::from(1) {
                 (a.numerator() * b.numerator(), b.denominator().clone())
-            } else if *b.denominator() == *ONE {
+            } else if *b.denominator() == BigInt::from(1) {
                 (a.numerator() * b.numerator(), a.denominator().clone())
             } else {
                 (
@@ -149,7 +149,7 @@ impl Mul<BoundedRational> for BoundedRational {
 impl MulAssign<&BoundedRational> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: &BoundedRational) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * other;
     }
 }
@@ -320,7 +320,7 @@ promote_all_scalars_assign!(impl MulAssign for BoundedRational, mul_assign);
 impl MulAssign<u32> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: u32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * other;
     }
 }
@@ -329,7 +329,7 @@ impl MulAssign<u32> for BoundedRational {
 impl MulAssign<u64> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: u64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * other;
     }
 }
@@ -338,7 +338,7 @@ impl MulAssign<u64> for BoundedRational {
 impl MulAssign<u128> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: u128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * other;
     }
 }
@@ -347,7 +347,7 @@ impl MulAssign<u128> for BoundedRational {
 impl MulAssign<i32> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: i32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * other;
     }
 }
@@ -356,7 +356,7 @@ impl MulAssign<i32> for BoundedRational {
 impl MulAssign<i64> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: i64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * other;
     }
 }
@@ -365,7 +365,7 @@ impl MulAssign<i64> for BoundedRational {
 impl MulAssign<i128> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: i128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * other;
     }
 }
@@ -374,7 +374,7 @@ impl MulAssign<i128> for BoundedRational {
 impl MulAssign<&u32> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: &u32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * *other;
     }
 }
@@ -383,7 +383,7 @@ impl MulAssign<&u32> for BoundedRational {
 impl MulAssign<&u64> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: &u64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * *other;
     }
 }
@@ -392,7 +392,7 @@ impl MulAssign<&u64> for BoundedRational {
 impl MulAssign<&u128> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: &u128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * *other;
     }
 }
@@ -401,7 +401,7 @@ impl MulAssign<&u128> for BoundedRational {
 impl MulAssign<&i32> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: &i32) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * *other;
     }
 }
@@ -410,7 +410,7 @@ impl MulAssign<&i32> for BoundedRational {
 impl MulAssign<&i64> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: &i64) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * *other;
     }
 }
@@ -419,7 +419,7 @@ impl MulAssign<&i64> for BoundedRational {
 impl MulAssign<&i128> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: &i128) {
-        let n = mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * *other;
     }
 }
@@ -516,7 +516,7 @@ impl Mul<&BoundedRational> for &BigInt {
 impl MulAssign<BigInt> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: BigInt) {
-        let n = core::mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = core::mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * other;
     }
 }
@@ -525,7 +525,7 @@ impl MulAssign<BigInt> for BoundedRational {
 impl MulAssign<&BigInt> for BoundedRational {
     #[inline]
     fn mul_assign(&mut self, other: &BigInt) {
-        let n = core::mem::replace(self, BoundedRational::from_bigint(ZERO.clone()));
+        let n = core::mem::replace(self, BoundedRational::from_bigint(BigInt::from(0)));
         *self = n * other;
     }
 }

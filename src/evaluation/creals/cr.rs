@@ -1,4 +1,3 @@
-use crate::evaluation::constants::{ONE, ZERO};
 use num_bigint::BigInt;
 use std::sync::Mutex;
 
@@ -73,7 +72,7 @@ impl Default for ApprCache {
     fn default() -> Self {
         ApprCache {
             min_prec: 0,
-            max_appr: ZERO.clone(),
+            max_appr: BigInt::from(0),
             appr_valid: false,
         }
     }
@@ -143,7 +142,7 @@ pub(crate) fn scale(k: BigInt, n: i32) -> BigInt {
     if n >= 0 {
         k << (n as u32)
     } else {
-        let adjusted = shift(k, n + 1) + ONE.clone();
+        let adjusted = shift(k, n + 1) + BigInt::from(1);
         adjusted >> 1u32
     }
 }
@@ -201,16 +200,6 @@ mod tests {
     }
 
     #[test]
-    fn zero_constant_is_zero() {
-        assert_eq!(*ZERO, BigInt::from(0));
-    }
-
-    #[test]
-    fn one_constant_is_one() {
-        assert_eq!(*ONE, BigInt::from(1));
-    }
-
-    #[test]
     fn shift_multiplies_by_a_power_of_two() {
         // 1 * 2^10 = 1024
         assert_eq!(shift(BigInt::from(1), 10), BigInt::from(1024));
@@ -248,7 +237,7 @@ mod tests {
     fn apprcache_default_starts_empty() {
         let cache = ApprCache::default();
         assert_eq!(cache.min_prec, 0);
-        assert_eq!(cache.max_appr, *ZERO);
+        assert_eq!(cache.max_appr, BigInt::from(0));
         assert!(!cache.appr_valid);
     }
 
