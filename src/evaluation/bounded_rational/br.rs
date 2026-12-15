@@ -598,22 +598,10 @@ impl BoundedRational {
     }
 }
 
-// impl From<i64> for BoundedRational {
-//     /// Creates a `BoundedRational` equal to the integer `n` (denominator = 1).
-//     fn from(n: i64) -> Self {
-//         Self::from_bigint(BigInt::from(n))
-//     }
-// }
-
 impl From<i64> for BoundedRational {
     /// Creates a `BoundedRational` equal to the integer `n` (denominator = 1).
     fn from(n: i64) -> Self {
-        match n {
-            -1 => Self::from_bigint(MINUS_ONE.clone()),
-            0 => Self::from_bigint(ZERO.clone()),
-            1 => Self::from_bigint(ONE.clone()),
-            _ => Self::from_bigint(BigInt::from(n)),
-        }
+        Self::from_bigint(BigInt::from(n))
     }
 }
 
